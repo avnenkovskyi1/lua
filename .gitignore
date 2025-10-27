@@ -136,6 +136,7 @@ way.txt
 *.wbproj
 segv_*out
 /scripts/
+!/scripts/
 /repl/
 /Rover/scripts/
 /Rover/repl/
