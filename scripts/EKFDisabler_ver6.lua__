@@ -1,4 +1,5 @@
-local UPDATE_TICK_MS = 300
+local UPDATE_TICK_MS = 1000
+local log_file = io.open("logs/lua_console.txt", "a")
 
 ---@class EKFDisabler
 ---@field _ahrsGPSMinSatsParam Parameter_ud #AHRS_GPS_MINSATS
@@ -20,6 +21,13 @@ local EKFDisabler =
     _isDisabled = false,
     _enableDelayCounter = 0
 }
+
+function log(msg)
+    if log_file then
+        log_file:write(string.format("[%d] %s\n", millis():toint(), tostring(msg)))
+        log_file:flush()
+    end
+end
 
 function EKFDisabler:tryToGetInitialGPSBaroDiff()
     if self._initialGPSBaroDiff ~= nil then
@@ -76,10 +84,65 @@ function EKFDisabler:getDisableReason()
 
     local resultDiff = math.abs(currentDiff - self._initialGPSBaroDiff)
     local addBaroDiff = self:getAddBaroDiff()
+
+    self:isHorizontalSpoof()
+
     if resultDiff > (self.MAX_ALTITUDE_DIFF + addBaroDiff) then
         return "spoof"
     end
     return nil
+end
+
+function EKFDisabler:isHorizontalSpoof()
+--     local current_pos = ahrs:get_position()
+-- local current_item = mission:get_current()
+
+
+
+
+
+
+--     local loc = ahrs:get_location()
+
+--     if not loc then
+--         log("No GPS fix")
+--     end
+
+--     local index = mission:get_current_nav_index()
+
+--     if index == nil then
+--         log("No active mission")
+--     end
+
+--     local cmd = mission:get_item(index)
+
+--     if cmd == nil then
+--         log("Invalid mission index")
+--     end
+
+--     -- Перевірка одиниць вимірювання координат
+--     local x, y = cmd:x(), cmd:y()
+--     if math.abs(x) > 180 or math.abs(y) > 180 then
+--         -- Якщо координати більше 180, вважаємо, що вони в мікродеградах
+--         x, y = x / 1e7, y / 1e7
+--     end
+
+--     local target = Location(x, y, cmd:z())
+
+--     local dist = loc:get_distance(target)
+--     local bearing_to_wp = loc:get_bearing(target)
+--     local yaw_deg = math.deg(ahrs:get_yaw())
+
+--     local angle = yaw_deg - bearing_to_wp
+--     while angle > 180 do angle = angle - 360 end
+--     while angle < -180 do angle = angle + 360 end
+
+--     local xtrack_error = dist * math.sin(math.rad(angle))
+
+--     local direction = "Right"
+--     if xtrack_error < 0 then direction = "Left" end
+
+--     log(string.format("CTE: %.2f m (WP %d, %s)", math.abs(xtrack_error), index, direction))
 end
 
 function EKFDisabler:switchToGPS()
